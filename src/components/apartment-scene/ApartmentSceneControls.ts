@@ -27,8 +27,8 @@ const PRESET_TARGETS: Record<
   courtyard: { pos: [31, 22, 46], target: [-4.5, 5.5, 1] },
   aerial: { pos: [44, 38, 46], target: [-3, 4, 0] },
   street: { pos: [-28, 9.5, 42], target: [0, 7, 2] },
-  // Positioned inside the open central courtyard looking cleanly at Building A's articulated south facade
-  facade: { pos: [-3.5, 9.8, 6.8], target: [-14.5, 7.2, -5.5] },
+  // Positioned inside the open central courtyard (z=+4.0, 2.75m clear of Building C's north balconies at z=+6.75)
+  facade: { pos: [-2.8, 9.2, 4.0], target: [-14.5, 6.8, -5.2] },
   topdown: { pos: [-3, 64, 10], target: [-3, 0, 1] }
 };
 
@@ -60,7 +60,8 @@ function clampPositionOutsideBuildings(
 
 export function createSceneCameraController(
   camera: THREE.PerspectiveCamera,
-  domElement: HTMLElement
+  domElement: HTMLElement,
+  getObstacles?: () => BuiltBuildingHandles[]
 ): SceneCameraController {
   const controls = new OrbitControls(camera, domElement);
   controls.enableDamping = true;
@@ -156,13 +157,34 @@ export function createSceneCameraController(
 
   const update = () => {
     const now = typeof performance !== "undefined" ? performance.now() : Date.now();
-    const dt = Math.min(0.08, Math.max(0.008, (now - lastTimeMs) / 1000));
+    const dt = Math.min(0.15, Math.max(0.008, (now - lastTimeMs) / 1000));
     lastTimeMs = now;
 
     if (animating) {
       const alpha = 1 - Math.exp(-7.5 * dt);
       camera.position.lerp(desiredPos, alpha);
       controls.target.lerp(desiredTarget, alpha);
+
+      // Prevent intermediate interpolation path from slicing through non-target buildings (e.g. Building C)
+      if (getObstacles) {
+        const obstacles = getObstacles();
+        for (let i = 0; i < obstacles.length; i++) {
+          const b = obstacles[i];
+          const box = b.boundingBox;
+          const pad = 1.25;
+          if (
+            camera.position.x >= box.min.x - pad &&
+            camera.position.x <= box.max.x + pad &&
+            camera.position.z >= box.min.z - pad &&
+            camera.position.z <= box.max.z + pad &&
+            camera.position.y >= box.min.y - pad &&
+            camera.position.y <= box.max.y + pad
+          ) {
+            camera.position.y = box.max.y + 1.8;
+          }
+        }
+      }
+
       if (
         camera.position.distanceTo(desiredPos) < 0.08 &&
         controls.target.distanceTo(desiredTarget) < 0.08

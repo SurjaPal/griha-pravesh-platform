@@ -166,116 +166,156 @@ export default function ApartmentReferenceExplorer() {
         onHoverTarget={setHoveredTarget}
       />
 
-      {/* Top Floating Pill Navbar */}
-      <header className="pointer-events-none fixed inset-x-0 top-4 z-20 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/15 bg-[#121216]/85 p-1.5 pr-4 shadow-glass backdrop-blur-2xl">
-          <Link
-            href="/"
-            className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-200 transition hover:bg-white hover:text-obsidian"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Overview
-          </Link>
-          <div className="pl-1">
-            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-white">
-              Griha Pravesh
-              <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[9px] font-bold text-amber-300">
-                DEMO / REFERENCE MODEL
-              </span>
-            </div>
-            <div className="text-[10px] text-zinc-400">
-              Multi-Storey Architectural Reconstruction (Configurable Sample)
+      {/* Top Floating Pill Navbar (Stacked non-overlapping flow on mobile, single row on desktop) */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-col gap-2 px-2.5 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 sm:pt-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-full border border-white/15 bg-[#121216]/90 p-1 pr-2.5 shadow-glass backdrop-blur-2xl sm:p-1.5 sm:pr-4">
+            <Link
+              href="/"
+              aria-label="Back to Overview"
+              className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-200 transition hover:bg-white hover:text-obsidian sm:px-3"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Overview</span>
+            </Link>
+            <div className="min-w-0 pl-0.5 sm:pl-1">
+              <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-white sm:gap-2 sm:text-xs sm:tracking-[0.14em]">
+                <span className="truncate">Griha Pravesh</span>
+                <span className="shrink-0 rounded-full border border-amber-400/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold text-amber-300 sm:hidden">
+                  DEMO
+                </span>
+                <span className="hidden shrink-0 rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[9px] font-bold text-amber-300 sm:inline-flex">
+                  DEMO / REFERENCE MODEL
+                </span>
+              </div>
+              <div className="hidden truncate text-[10px] text-zinc-400 sm:block">
+                Interactive Apartment Visualization Demo (Configurable Sample)
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Center Building Quick-Focus Pill */}
-        <div className="pointer-events-auto hidden items-center gap-1 rounded-full border border-white/15 bg-[#121216]/85 p-1 shadow-glass backdrop-blur-2xl xl:flex">
-          <button
-            onClick={() => handleSelectBuilding(null)}
-            className={`rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider transition ${
-              selectedBuildingId === null
-                ? "bg-white text-obsidian"
-                : "text-zinc-300 hover:bg-white/10 hover:text-white"
-            }`}
-          >
-            All Buildings
-          </button>
-          {DEMO_APARTMENT_BUILDINGS.map((b, idx) => (
+          {/* Center Building Quick-Focus Pill */}
+          <div className="pointer-events-auto hidden shrink-0 items-center gap-1 rounded-full border border-white/15 bg-[#121216]/85 p-1 shadow-glass backdrop-blur-2xl xl:flex">
             <button
-              key={b.id}
-              onClick={() => handleSelectBuilding(b.id)}
+              onClick={() => handleSelectBuilding(null)}
               className={`rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider transition ${
-                selectedBuildingId === b.id
+                selectedBuildingId === null
                   ? "bg-white text-obsidian"
                   : "text-zinc-300 hover:bg-white/10 hover:text-white"
               }`}
             >
-              Building {idx === 0 ? "A" : idx === 1 ? "B" : "C"}
+              All Buildings
             </button>
-          ))}
-        </div>
-
-        {/* Lighting & Admin CRM Controls */}
-        <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-white/15 bg-[#14141A]/95 p-1.5 shadow-glass backdrop-blur-2xl">
-          {(
-            [
-              { id: "day", label: "Day", icon: Sun, activeCls: "bg-amber-300 text-zinc-950" },
-              { id: "sunset", label: "Sunset", icon: Sunset, activeCls: "bg-orange-400 text-zinc-950" },
-              { id: "night", label: "Night", icon: Moon, activeCls: "bg-sky-400 text-zinc-950" }
-            ] as const
-          ).map(({ id, label, icon: Icon, activeCls }) => {
-            const isActive = lighting === id;
-            return (
+            {DEMO_APARTMENT_BUILDINGS.map((b, idx) => (
               <button
-                key={id}
-                onClick={() => setLighting(id)}
-                aria-pressed={isActive}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider ${
-                  isActive
-                    ? activeCls
-                    : "bg-transparent text-zinc-100 hover:bg-white/15 hover:text-white"
+                key={b.id}
+                onClick={() => handleSelectBuilding(b.id)}
+                className={`rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider transition ${
+                  selectedBuildingId === b.id
+                    ? "bg-white text-obsidian"
+                    : "text-zinc-300 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{label}</span>
+                Building {idx === 0 ? "A" : idx === 1 ? "B" : "C"}
               </button>
-            );
-          })}
-          <div className="mx-0.5 h-4 w-px bg-white/15" />
-          <Link
-            href="/admin"
-            className="flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-obsidian transition hover:bg-zinc-200"
+            ))}
+          </div>
+
+          {/* Lighting & Admin CRM Controls */}
+          <div className="pointer-events-auto flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-[#14141A]/95 p-1 shadow-glass backdrop-blur-2xl sm:gap-1.5 sm:p-1.5">
+            {(
+              [
+                { id: "day", label: "Day", icon: Sun, activeCls: "bg-amber-300 text-zinc-950" },
+                { id: "sunset", label: "Sunset", icon: Sunset, activeCls: "bg-orange-400 text-zinc-950" },
+                { id: "night", label: "Night", icon: Moon, activeCls: "bg-sky-400 text-zinc-950" }
+              ] as const
+            ).map(({ id, label, icon: Icon, activeCls }) => {
+              const isActive = lighting === id;
+              return (
+                <button
+                  key={id}
+                  onClick={() => setLighting(id)}
+                  aria-label={`${label} lighting`}
+                  aria-pressed={isActive}
+                  className={`flex items-center gap-1.5 rounded-full p-1.5 text-[11px] font-bold uppercase tracking-wider sm:px-3 sm:py-1.5 ${
+                    isActive
+                      ? activeCls
+                      : "bg-transparent text-zinc-100 hover:bg-white/15 hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span className="hidden md:inline">{label}</span>
+                </button>
+              );
+            })}
+            <div className="mx-0.5 h-4 w-px bg-white/15" />
+            <Link
+              href="/admin"
+              aria-label="Sales CRM"
+              className="flex items-center gap-1.5 rounded-full bg-white p-1.5 text-[11px] font-bold uppercase tracking-wider text-obsidian transition hover:bg-zinc-200 sm:px-3.5 sm:py-1.5"
+            >
+              <LayoutDashboard className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Sales CRM</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Mobile Secondary Toolbar Row (Never overlaps top header) */}
+        <div className="flex items-center justify-between gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setShowMobileList((v) => !v)}
+            aria-expanded={showMobileList}
+            className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#121216]/90 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-glass backdrop-blur-xl"
           >
-            <LayoutDashboard className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Sales CRM</span>
-          </Link>
+            <ListFilter className="h-3.5 w-3.5 text-gold-300" />
+            <span>Apartments ({filteredApartments.length})</span>
+          </button>
+
+          {selectedBuilding && (
+            <button
+              type="button"
+              onClick={() => handleSelectBuilding(null)}
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-gold-400/35 bg-[#121216]/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gold-300 shadow-glass backdrop-blur-xl"
+            >
+              <span>
+                {selectedBuilding.name.split("—")[0].trim()}
+                {selectedFloor !== null ? ` · ${selectedFloor === 0 ? "GF" : `F${selectedFloor}`}` : ""}
+              </span>
+              <X className="h-3 w-3" />
+            </button>
+          )}
         </div>
       </header>
 
-      {/* Mobile Drawer Toggle */}
-      <button
-        onClick={() => setShowMobileList((v) => !v)}
-        className="fixed left-4 top-20 z-30 flex items-center gap-2 rounded-full border border-white/15 bg-[#121216]/90 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-glass backdrop-blur-xl lg:hidden"
-      >
-        <ListFilter className="h-3.5 w-3.5 text-gold-300" />
-        Apartments ({filteredApartments.length})
-      </button>
+      {/* Mobile Sheet Backdrop */}
+      {showMobileList && (
+        <button
+          type="button"
+          aria-label="Close apartment list"
+          onClick={() => setShowMobileList(false)}
+          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-[2px] lg:hidden"
+        />
+      )}
 
-      {/* Left Hierarchical Building -> Floor -> Apartment Inventory Drawer */}
+      {/* Hierarchical Building -> Floor -> Apartment Inventory Drawer (Bottom sheet on <lg, left sidebar on lg+) */}
       <aside
-        className={`fixed bottom-5 left-4 top-20 z-20 flex w-[21.5rem] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#111115]/90 shadow-glass backdrop-blur-2xl transition-transform duration-200 sm:left-6 ${
-          showMobileList ? "translate-x-0" : "-translate-x-[120%] lg:translate-x-0"
+        className={`fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 max-h-[72dvh] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#111115]/95 shadow-glass backdrop-blur-2xl lg:inset-x-auto lg:bottom-5 lg:left-6 lg:top-20 lg:z-20 lg:flex lg:max-h-none lg:w-[21.5rem] lg:bg-[#111115]/90 ${
+          showMobileList ? "flex" : "hidden"
         }`}
       >
         {/* Header & Demo Disclaimer */}
-        <div className="border-b border-white/10 p-4">
+        <div className="shrink-0 border-b border-white/10 p-3.5 sm:p-4">
+          <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-white/20 lg:hidden" />
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
               <Sparkles className="h-3 w-3" /> Demo Reference Data
             </span>
             <button
+              type="button"
+              aria-label="Close apartments panel"
               onClick={() => setShowMobileList(false)}
-              className="rounded-full p-1 text-zinc-400 hover:bg-white/10 lg:hidden"
+              className="rounded-full border border-white/10 bg-white/5 p-1.5 text-zinc-300 hover:bg-white/15 hover:text-white lg:hidden"
             >
               <X className="h-4 w-4" />
             </button>
@@ -527,7 +567,7 @@ export default function ApartmentReferenceExplorer() {
 
       {/* Hover Tooltip Pill */}
       {hoveredApartment && hoveredApartment.id !== selectedApartmentId && (
-        <div className="pointer-events-none fixed left-1/2 top-20 z-30 -translate-x-1/2 rounded-full border border-white/20 bg-[#121216]/90 px-4 py-2 shadow-glass backdrop-blur-xl">
+        <div className="pointer-events-none fixed left-1/2 top-20 z-30 hidden -translate-x-1/2 rounded-full border border-white/20 bg-[#121216]/90 px-4 py-2 shadow-glass backdrop-blur-xl sm:block">
           <div className="flex items-center gap-3 text-xs">
             <span className="font-mono font-bold text-gold-300">{hoveredApartment.code}</span>
             <span className="text-zinc-200">
@@ -541,10 +581,14 @@ export default function ApartmentReferenceExplorer() {
         </div>
       )}
 
-      {/* Bottom Camera Presets */}
+      {/* Bottom Camera Presets (Hidden on mobile while drawer sheet is open so controls never collide) */}
       {!selectedApartment && (
-        <div className="fixed bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-[#121216]/85 p-1.5 shadow-glass backdrop-blur-2xl lg:left-[calc(50%+11rem)]">
-          <span className="hidden items-center gap-1 pl-2.5 pr-1 text-[10px] font-bold uppercase tracking-widest text-zinc-400 sm:flex">
+        <div
+          className={`fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-20 flex max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-white/15 bg-[#121216]/90 p-1 shadow-glass backdrop-blur-2xl sm:bottom-5 sm:p-1.5 lg:left-[calc(50%+11rem)] ${
+            showMobileList ? "hidden lg:flex" : "flex"
+          }`}
+        >
+          <span className="hidden shrink-0 items-center gap-1 pl-2.5 pr-1 text-[10px] font-bold uppercase tracking-widest text-zinc-400 sm:flex">
             <Camera className="h-3 w-3" /> Views
           </span>
           {(
@@ -559,7 +603,7 @@ export default function ApartmentReferenceExplorer() {
             <button
               key={cam.id}
               onClick={() => handlePresetClick(cam.id)}
-              className={`rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider transition ${
+              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition sm:px-3.5 sm:text-[11px] ${
                 !selectedBuildingId && cameraPreset === cam.id
                   ? "bg-white text-obsidian"
                   : "text-zinc-300 hover:bg-white/10 hover:text-white"
@@ -572,8 +616,8 @@ export default function ApartmentReferenceExplorer() {
       )}
 
       {/* Building Information Card (when building selected without specific apartment) */}
-      {selectedBuilding && !selectedApartment && (
-        <div className="fixed bottom-20 right-4 z-30 w-80 rounded-3xl border border-white/15 bg-[#121216]/90 p-5 shadow-glass backdrop-blur-2xl sm:right-6">
+      {selectedBuilding && !selectedApartment && !showMobileList && (
+        <div className="fixed inset-x-2.5 bottom-16 z-20 max-h-[38dvh] overflow-y-auto rounded-3xl border border-white/15 bg-[#121216]/95 p-4 shadow-glass backdrop-blur-2xl sm:inset-x-auto sm:bottom-20 sm:right-6 sm:z-30 sm:max-h-none sm:w-80 sm:p-5">
           <div className="flex items-start justify-between gap-2">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-widest text-gold-300">
@@ -616,8 +660,8 @@ export default function ApartmentReferenceExplorer() {
       )}
 
       {/* Selected Apartment Information Panel */}
-      {selectedApartment && (
-        <div className="fixed bottom-4 left-4 right-4 z-30 rounded-3xl border border-white/20 bg-[#121216]/94 p-5 shadow-glass backdrop-blur-2xl lg:left-[24rem] lg:right-6">
+      {selectedApartment && !showMobileList && (
+        <div className="fixed inset-x-2.5 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 max-h-[62dvh] overflow-y-auto rounded-3xl border border-white/20 bg-[#121216]/95 p-4 shadow-glass backdrop-blur-2xl sm:inset-x-4 sm:bottom-4 sm:p-5 lg:left-[24rem] lg:right-6 lg:max-h-none">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2">

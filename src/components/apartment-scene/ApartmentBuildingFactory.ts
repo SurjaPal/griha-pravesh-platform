@@ -440,7 +440,7 @@ export function buildApartmentBuilding(
     if (isTopFloor && backApts.length === 0) {
       const rearWin = createRecessedWindowBay(
         {
-          bayWidth: fWidth,
+          bayWidth: Math.max(4, fWidth - 0.72),
           floorHeight: wallH,
           openingWidth: Math.min(4.2, fWidth * 0.25),
           openingHeight: wallH - 0.85,
@@ -459,11 +459,11 @@ export function buildApartmentBuilding(
       floorGroup.add(rearWin);
     }
 
-    // Left (-X) & Right (+X) Gable End Facades with recessed stairwell / side windows
+    // Left (-X) & Right (+X) Gable End Facades (sized inside front/back walls to prevent coplanar corner overlap)
     [-1, 1].forEach((sideSign) => {
       const sideBay = createRecessedWindowBay(
         {
-          bayWidth: fDepth,
+          bayWidth: Math.max(4, fDepth - 0.72),
           floorHeight: wallH,
           openingWidth: 2.2,
           openingHeight: isGround ? wallH - 0.9 : wallH - 0.85,
@@ -477,7 +477,7 @@ export function buildApartmentBuilding(
         floorMats,
         geos
       );
-      sideBay.position.set(sideSign * (fWidth / 2), interiorCoreY, 0);
+      sideBay.position.set(sideSign * (fWidth / 2 - 0.005), interiorCoreY, 0);
       sideBay.rotation.y = sideSign * (Math.PI / 2);
       floorGroup.add(sideBay);
     });

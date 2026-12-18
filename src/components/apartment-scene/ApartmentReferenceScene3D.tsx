@@ -31,6 +31,7 @@ interface ApartmentReferenceScene3DProps {
   selectedApartmentId: string | null;
   hoveredTarget: PickingUserData | null;
   hdrEnvPath?: string;
+  paused?: boolean;
   onSelectTarget: (target: PickingUserData | null) => void;
   onHoverTarget: (target: PickingUserData | null) => void;
 }
@@ -79,11 +80,15 @@ export default function ApartmentReferenceScene3D({
   selectedApartmentId,
   hoveredTarget,
   hdrEnvPath,
+  paused = false,
   onSelectTarget,
   onHoverTarget
 }: ApartmentReferenceScene3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const ctxRef = useRef<SceneContextRefs | null>(null);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  const resumeLoopRef = useRef<(() => void) | null>(null);
 
   const onSelectRef = useRef(onSelectTarget);
   const onHoverRef = useRef(onHoverTarget);
@@ -148,13 +153,15 @@ export default function ApartmentReferenceScene3D({
     sunLight.position.set(36, 48, 28);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
-    sunLight.shadow.camera.near = 5;
-    sunLight.shadow.camera.far = 140;
-    sunLight.shadow.camera.left = -46;
-    sunLight.shadow.camera.right = 46;
-    sunLight.shadow.camera.top = 46;
-    sunLight.shadow.camera.bottom = -46;
-    sunLight.shadow.bias = -0.00045;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 125;
+    sunLight.shadow.camera.left = -38;
+    sunLight.shadow.camera.right = 38;
+    sunLight.shadow.camera.top = 38;
+    sunLight.shadow.camera.bottom = -38;
+    sunLight.shadow.bias = -0.00015;
+    sunLight.shadow.normalBias = 0.035;
+    sunLight.shadow.radius = 2;
     scene.add(sunLight);
 
     const fillLight = new THREE.DirectionalLight(0x9ec5f8, 0.55);
@@ -188,7 +195,11 @@ export default function ApartmentReferenceScene3D({
     const selectHighlight = createHighlightBox(0x38bdf8, 0.24);
     scene.add(hoverHighlight.root, selectHighlight.root);
 
-    const cameraController = createSceneCameraController(camera, renderer.domElement);
+    const cameraController = createSceneCameraController(
+      camera,
+      renderer.domElement,
+      () => builtBuildings
+    );
     const picking = createPickingRig();
 
     ctxRef.current = {
@@ -280,7 +291,15 @@ export default function ApartmentReferenceScene3D({
     const lastOccluded = new Map<string, boolean>();
 
     let rafId = 0;
+    let loopRunning = false;
+
     const animate = () => {
+      if (pausedRef.current || disposed) {
+        loopRunning = false;
+        rafId = 0;
+        return;
+      }
+      loopRunning = true;
       rafId = requestAnimationFrame(animate);
       cameraController.update();
 
@@ -329,10 +348,24 @@ export default function ApartmentReferenceScene3D({
 
       renderer.render(scene, camera);
     };
-    animate();
+
+    resumeLoopRef.current = () => {
+      if (!pausedRef.current && !loopRunning && !disposed) {
+        animate();
+      }
+    };
+
+    // Render one initial frame even if paused so canvas is never blank, then continue if unpaused
+    if (pausedRef.current) {
+      cameraController.update();
+      renderer.render(scene, camera);
+    } else {
+      animate();
+    }
 
     return () => {
       disposed = true;
+      resumeLoopRef.current = null;
       cancelAnimationFrame(rafId);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
@@ -549,6 +582,12 @@ export default function ApartmentReferenceScene3D({
       ctx.cameraController.applyPreset(cameraPreset);
     }
   }, [cameraPreset, selectedBuildingId, selectedApartmentId]);
+
+  useEffect(() => {
+    if (!paused) {
+      resumeLoopRef.current?.();
+    }
+  }, [paused]);
 
   return <div ref={containerRef} className="h-full w-full select-none" />;
 }
