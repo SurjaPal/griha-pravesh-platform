@@ -1,4 +1,4 @@
-import LandingShowcase from "@/components/LandingShowcase";
+import LandingShowcase from "@/components/landing/LandingShowcase";
 import { getAllPlots } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
